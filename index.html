@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Preisvergleich DE – Automatisch sparen beim Online-Shopping</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      line-height: 1.6;
+    }
+    a { color: #60a5fa; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    header {
+      background: linear-gradient(135deg, #1a1d2e, #0f1117);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .logo {
+      width: 42px; height: 42px;
+      background: linear-gradient(135deg, #1e66f5, #60a5fa);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo svg { width: 22px; height: 22px; }
+    header h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+    header p  { font-size: 13px; color: #64748b; margin-top: 1px; }
+
+    .hero {
+      max-width: 760px;
+      margin: 80px auto;
+      padding: 0 24px;
+      text-align: center;
+    }
+    .hero h2 {
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #e2e8f0, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      font-size: 18px;
+      color: #64748b;
+      margin-top: 20px;
+      max-width: 540px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .features {
+      max-width: 760px;
+      margin: 60px auto;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+    .feature {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .feature-icon {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      background: rgba(96,165,250,.12);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 14px;
+    }
+    .feature-icon svg { width: 20px; height: 20px; stroke: #60a5fa; }
+    .feature h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .feature p  { font-size: 13px; color: #64748b; }
+
+    .shops {
+      max-width: 760px;
+      margin: 0 auto 80px;
+      padding: 0 24px;
+      text-align: center;
+    }
+    .shops h3 { font-size: 13px; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 16px; }
+    .shop-list {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+    }
+    .shop-chip {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid;
+    }
+
+    footer {
+      border-top: 1px solid rgba(255,255,255,.07);
+      padding: 24px 40px;
+      text-align: center;
+      font-size: 12px;
+      color: #334155;
+    }
+    footer a { color: #475569; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="white">
+      <path d="M13 2L4.5 13.5H11L10 22L19.5 10.5H13Z"/>
+    </svg>
+  </div>
+  <div>
+    <h1>Preisvergleich DE</h1>
+    <p>Chrome Extension · Automatischer Preisvergleich</p>
+  </div>
+</header>
+
+<section class="hero">
+  <h2>Nie wieder zu viel zahlen</h2>
+  <p>Preisvergleich DE zeigt dir beim Surfen sofort, ob du dasselbe Produkt woanders günstiger kaufen kannst.</p>
+</section>
+
+<section class="features">
+  <div class="feature">
+    <div class="feature-icon">
+      <svg fill="none" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24">
+        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+      </svg>
+    </div>
+    <h3>Automatischer Vergleich</h3>
+    <p>Preise werden direkt auf der Produktseite eingeblendet — ohne extra Suchen.</p>
+  </div>
+  <div class="feature">
+    <div class="feature-icon">
+      <svg fill="none" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>
+    </div>
+    <h3>Preisverlauf</h3>
+    <p>30-Tage-Preisverlauf zeigt ob ein Produkt gerade wirklich günstig ist.</p>
+  </div>
+  <div class="feature">
+    <div class="feature-icon">
+      <svg fill="none" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+    </div>
+    <h3>Preis-Alarm</h3>
+    <p>Zielpreis setzen und per Benachrichtigung informiert werden wenn er erreicht wird.</p>
+  </div>
+</section>
+
+<section class="shops">
+  <h3>Unterstützte Shops</h3>
+  <div class="shop-list">
+    <span class="shop-chip" style="color:#ff9900;background:rgba(255,153,0,.08);border-color:rgba(255,153,0,.2)">Amazon.de</span>
+    <span class="shop-chip" style="color:#4a9edd;background:rgba(74,158,221,.08);border-color:rgba(74,158,221,.2)">Saturn</span>
+    <span class="shop-chip" style="color:#ff5555;background:rgba(255,85,85,.08);border-color:rgba(255,85,85,.2)">MediaMarkt</span>
+    <span class="shop-chip" style="color:#fab387;background:rgba(250,179,135,.08);border-color:rgba(250,179,135,.2)">Alternate</span>
+    <span class="shop-chip" style="color:#cba6f7;background:rgba(203,166,247,.08);border-color:rgba(203,166,247,.2)">Notebooksbilliger</span>
+    <span class="shop-chip" style="color:#f38ba8;background:rgba(243,139,168,.08);border-color:rgba(243,139,168,.2)">Otto</span>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 Preisvergleich DE · <a href="privacy-policy.html">Datenschutzerklärung</a></p>
+</footer>
+
+</body>
+</html>
