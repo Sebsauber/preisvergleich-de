@@ -4,176 +4,1083 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Preisvergleich DE – Automatisch sparen beim Online-Shopping</title>
+  <meta name="description" content="Kostenlose Chrome Extension: Preise von Amazon, Saturn, MediaMarkt & mehr automatisch vergleichen. Kein Account nötig. DSGVO-konform."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      background: #0f1117;
-      color: #e2e8f0;
-      line-height: 1.6;
-    }
-    a { color: #60a5fa; text-decoration: none; }
-    a:hover { text-decoration: underline; }
 
-    header {
-      background: linear-gradient(135deg, #1a1d2e, #0f1117);
-      border-bottom: 1px solid rgba(255,255,255,.08);
-      padding: 20px 40px;
+    :root {
+      --bg:            #080C14;
+      --surface:       #0F1623;
+      --surface-2:     #151E2D;
+      --border:        rgba(255,255,255,0.07);
+      --border-hover:  rgba(255,255,255,0.14);
+      --primary:       #2563EB;
+      --primary-glow:  rgba(37,99,235,0.35);
+      --primary-light: #3B82F6;
+      --cta:           #F97316;
+      --cta-glow:      rgba(249,115,22,0.35);
+      --accent:        #38BDF8;
+      --green:         #22C55E;
+      --green-bg:      rgba(34,197,94,0.12);
+      --yellow:        #FBBF24;
+      --yellow-bg:     rgba(251,191,36,0.12);
+      --text:          #F1F5F9;
+      --text-muted:    #64748B;
+      --text-subtle:   #334155;
+      --radius-card:   16px;
+      --radius-btn:    12px;
+      --radius-chip:   999px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { cursor: pointer; border: none; font-family: inherit; }
+
+    /* ─── NOISE OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
       display: flex;
       align-items: center;
-      gap: 14px;
+      justify-content: space-between;
+      padding: 0 40px;
+      height: 64px;
+      background: rgba(8,12,20,0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
     }
-    .logo {
-      width: 42px; height: 42px;
-      background: linear-gradient(135deg, #1e66f5, #60a5fa);
-      border-radius: 12px;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .logo svg { width: 22px; height: 22px; }
-    header h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
-    header p  { font-size: 13px; color: #64748b; margin-top: 1px; }
 
-    .hero {
-      max-width: 760px;
-      margin: 80px auto;
-      padding: 0 24px;
-      text-align: center;
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-    .hero h2 {
-      font-size: 42px;
-      font-weight: 800;
-      letter-spacing: -1px;
-      line-height: 1.15;
-      background: linear-gradient(135deg, #e2e8f0, #94a3b8);
+
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 16px var(--primary-glow);
+    }
+
+    .logo-icon svg { width: 18px; height: 18px; }
+
+    .logo-text {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: color 0.15s;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: var(--radius-btn);
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--cta);
+      color: white;
+      box-shadow: 0 0 20px var(--cta-glow);
+    }
+
+    .btn-primary:hover {
+      background: #EA6C0B;
+      box-shadow: 0 0 32px var(--cta-glow);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-hover);
+      color: var(--text);
+      background: rgba(255,255,255,0.04);
+    }
+
+    .btn-large {
+      padding: 14px 28px;
+      font-size: 16px;
+      border-radius: 14px;
+    }
+
+    /* ─── HERO ─── */
+    .hero {
+      position: relative;
+      padding: 96px 40px 80px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      max-width: 1200px;
+      margin: 0 auto;
+      align-items: center;
+    }
+
+    /* Background glow blobs */
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -100px; left: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(37,99,235,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      top: 0; right: -100px;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(56,189,248,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-chip);
+      background: rgba(37,99,235,0.12);
+      border: 1px solid rgba(37,99,235,0.3);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 24px;
+    }
+
+    .hero-badge span { color: var(--green); }
+
+    .hero h1 {
+      font-size: 56px;
+      font-weight: 900;
+      letter-spacing: -2px;
+      line-height: 1.08;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #F1F5F9 0%, #94A3B8 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
     }
+
     .hero p {
       font-size: 18px;
-      color: #64748b;
-      margin-top: 20px;
-      max-width: 540px;
-      margin-left: auto;
-      margin-right: auto;
+      color: var(--text-muted);
+      line-height: 1.7;
+      max-width: 480px;
+      margin-bottom: 36px;
     }
 
-    .features {
-      max-width: 760px;
-      margin: 60px auto;
-      padding: 0 24px;
+    .hero-ctas {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+
+    .trust-badges {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .trust-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .trust-badge svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+    .trust-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+    /* ─── BROWSER MOCKUP ─── */
+    .browser-mockup {
+      position: relative;
+      z-index: 1;
+    }
+
+    .browser-window {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05);
+    }
+
+    .browser-bar {
+      background: var(--surface-2);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .browser-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .browser-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+    }
+
+    .browser-dot:nth-child(1) { background: #FF5F57; }
+    .browser-dot:nth-child(2) { background: #FEBC2E; }
+    .browser-dot:nth-child(3) { background: #28C840; }
+
+    .browser-url {
+      flex: 1;
+      background: rgba(255,255,255,0.06);
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: monospace;
+    }
+
+    .browser-content {
+      padding: 20px;
+      background: #1a1f2e;
+    }
+
+    /* Fake product page */
+    .fake-product {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .fake-product-img {
+      aspect-ratio: 1;
+      background: linear-gradient(135deg, #1e2d4a, #243558);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fake-product-img svg { width: 40px; height: 40px; opacity: 0.4; }
+
+    .fake-product-info { padding: 4px 0; }
+
+    .fake-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    .fake-price-orig {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--yellow);
+    }
+
+    .fake-price-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Extension widget overlay */
+    .widget-overlay {
+      background: rgba(8,12,20,0.97);
+      border: 1px solid rgba(37,99,235,0.4);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.6), 0 0 0 1px rgba(37,99,235,0.2);
+    }
+
+    .widget-header {
+      background: linear-gradient(135deg, rgba(37,99,235,0.2), rgba(56,189,248,0.1));
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .widget-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .widget-title-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 6px var(--green);
+    }
+
+    .widget-close {
+      font-size: 16px;
+      color: var(--text-subtle);
+      line-height: 1;
+    }
+
+    .widget-body { padding: 10px 14px; }
+
+    .widget-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      font-size: 11px;
+    }
+
+    .widget-row:last-child { border-bottom: none; }
+
+    .widget-shop {
+      font-weight: 600;
+      color: var(--text);
+      min-width: 80px;
+    }
+
+    .widget-price {
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .badge {
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .badge-best {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid rgba(34,197,94,0.3);
+    }
+
+    .badge-deal {
+      background: var(--yellow-bg);
+      color: var(--yellow);
+      border: 1px solid rgba(251,191,36,0.3);
+    }
+
+    .badge-high {
+      background: rgba(239,68,68,0.1);
+      color: #F87171;
+      border: 1px solid rgba(239,68,68,0.2);
+    }
+
+    /* ─── STATS BAR ─── */
+    .stats-bar {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(37,99,235,0.04) 0%, transparent 100%);
+    }
+
+    .stats-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 40px;
+      display: flex;
+      justify-content: center;
+      gap: 80px;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      background: linear-gradient(135deg, var(--text), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* ─── FEATURES ─── */
+    .section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 80px 40px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary-light);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -1.2px;
+      line-height: 1.15;
+      margin-bottom: 16px;
+      max-width: 600px;
+    }
+
+    .section-sub {
+      font-size: 17px;
+      color: var(--text-muted);
+      max-width: 540px;
+      margin-bottom: 56px;
+      line-height: 1.7;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       gap: 20px;
     }
-    .feature {
-      background: rgba(255,255,255,.04);
-      border: 1px solid rgba(255,255,255,.08);
-      border-radius: 14px;
-      padding: 24px;
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 32px;
+      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+      position: relative;
+      overflow: hidden;
     }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(37,99,235,0.5), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .feature-card:hover {
+      border-color: rgba(37,99,235,0.3);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+    }
+
+    .feature-card:hover::before { opacity: 1; }
+
     .feature-icon {
-      width: 40px; height: 40px;
-      border-radius: 10px;
-      background: rgba(96,165,250,.12);
+      width: 48px; height: 48px;
+      background: rgba(37,99,235,0.12);
+      border: 1px solid rgba(37,99,235,0.2);
+      border-radius: 12px;
       display: flex; align-items: center; justify-content: center;
-      margin-bottom: 14px;
+      margin-bottom: 20px;
     }
-    .feature-icon svg { width: 20px; height: 20px; stroke: #60a5fa; }
-    .feature h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
-    .feature p  { font-size: 13px; color: #64748b; }
 
-    .shops {
-      max-width: 760px;
-      margin: 0 auto 80px;
-      padding: 0 24px;
+    .feature-icon svg {
+      width: 22px; height: 22px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .feature-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: -0.3px;
+    }
+
+    .feature-card p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    /* ─── HOW IT WORKS ─── */
+    .how-it-works { background: linear-gradient(180deg, transparent, rgba(37,99,235,0.04), transparent); }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      position: relative;
+    }
+
+    .steps-grid::before {
+      content: '';
+      position: absolute;
+      top: 32px;
+      left: calc(16.67% + 24px);
+      right: calc(16.67% + 24px);
+      height: 1px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      opacity: 0.3;
+    }
+
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 32px 28px;
       text-align: center;
+      position: relative;
     }
-    .shops h3 { font-size: 13px; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 16px; }
-    .shop-list {
-      display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+
+    .step-number {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: white;
+      margin: 0 auto 20px;
+      box-shadow: 0 0 20px var(--primary-glow);
+      position: relative;
+      z-index: 1;
     }
+
+    .step h3 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .step p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    /* ─── SHOPS ─── */
+    .shops-section { text-align: center; }
+
+    .shops-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+      margin-top: 40px;
+    }
+
     .shop-chip {
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 22px;
+      border-radius: var(--radius-chip);
       border: 1px solid;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s;
+      cursor: default;
     }
 
-    footer {
-      border-top: 1px solid rgba(255,255,255,.07);
-      padding: 24px 40px;
-      text-align: center;
-      font-size: 12px;
-      color: #334155;
+    .shop-chip:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
     }
-    footer a { color: #475569; }
+
+    .shop-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    /* ─── FINAL CTA ─── */
+    .cta-section {
+      padding: 80px 40px;
+    }
+
+    .cta-card {
+      max-width: 800px;
+      margin: 0 auto;
+      background: linear-gradient(135deg, rgba(37,99,235,0.12), rgba(56,189,248,0.06));
+      border: 1px solid rgba(37,99,235,0.3);
+      border-radius: 24px;
+      padding: 64px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%; transform: translateX(-50%);
+      width: 60%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--primary), var(--accent), transparent);
+    }
+
+    .cta-glow-bg {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 400px; height: 200px;
+      background: radial-gradient(ellipse, rgba(37,99,235,0.2) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .cta-card h2 {
+      font-size: 44px;
+      font-weight: 900;
+      letter-spacing: -1.5px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .cta-card p {
+      font-size: 17px;
+      color: var(--text-muted);
+      margin-bottom: 36px;
+      position: relative;
+    }
+
+    .cta-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      position: relative;
+    }
+
+    .cta-card .btn-primary {
+      font-size: 16px;
+      padding: 16px 32px;
+      border-radius: 14px;
+      box-shadow: 0 0 32px var(--cta-glow);
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 40px;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-tagline {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 4px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 24px;
+    }
+
+    .footer-links a {
+      font-size: 13px;
+      color: var(--text-subtle);
+      transition: color 0.15s;
+    }
+
+    .footer-links a:hover { color: var(--text-muted); }
+
+    .footer-copy {
+      font-size: 12px;
+      color: var(--text-subtle);
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 1024px) {
+      .hero { grid-template-columns: 1fr; gap: 48px; }
+      .hero h1 { font-size: 44px; }
+      .stats-inner { gap: 48px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .steps-grid { grid-template-columns: 1fr; }
+      .steps-grid::before { display: none; }
+      .footer-inner { flex-direction: column; gap: 24px; text-align: center; }
+      .footer-links { justify-content: center; }
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; }
+      .nav-links { display: none; }
+      .hero { padding: 60px 20px 48px; }
+      .hero h1 { font-size: 36px; letter-spacing: -1px; }
+      .hero p { font-size: 16px; }
+      .section { padding: 60px 20px; }
+      .section-title { font-size: 32px; }
+      .stats-inner { flex-direction: column; gap: 32px; }
+      .cta-card { padding: 40px 24px; }
+      .cta-card h2 { font-size: 32px; }
+      footer { padding: 32px 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
 
-<header>
-  <div class="logo">
-    <svg viewBox="0 0 24 24" fill="white">
-      <path d="M13 2L4.5 13.5H11L10 22L19.5 10.5H13Z"/>
-    </svg>
+<!-- ─── NAV ─── -->
+<nav role="banner">
+  <div class="nav-logo">
+    <div class="logo-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="white">
+        <path d="M13 2L4.5 13.5H11L10 22L19.5 10.5H13Z"/>
+      </svg>
+    </div>
+    <span class="logo-text">Preisvergleich DE</span>
   </div>
-  <div>
-    <h1>Preisvergleich DE</h1>
-    <p>Chrome Extension · Automatischer Preisvergleich</p>
+  <ul class="nav-links" role="navigation" aria-label="Hauptnavigation">
+    <li><a href="#funktionen">Funktionen</a></li>
+    <li><a href="#shops">Shops</a></li>
+    <li><a href="#wie-es-funktioniert">Wie es funktioniert</a></li>
+  </ul>
+  <a href="https://chrome.google.com/webstore" class="btn btn-primary" aria-label="Extension im Chrome Web Store installieren">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    Installieren
+  </a>
+</nav>
+
+<!-- ─── HERO ─── -->
+<header>
+  <div class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span>●</span> Kostenlos &amp; DSGVO-konform
+      </div>
+
+      <h1>Nie wieder zu viel zahlen</h1>
+
+      <p>
+        Preisvergleich DE vergleicht automatisch Preise auf 6 deutschen Top-Shops —
+        direkt auf der Produktseite, ohne extra Suchen.
+      </p>
+
+      <div class="hero-ctas">
+        <a href="https://chrome.google.com/webstore" class="btn btn-primary btn-large">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="21.17" y1="8" x2="12" y2="8"/><line x1="3.95" y1="6.06" x2="8.54" y2="14"/><line x1="10.88" y1="21.94" x2="15.46" y2="14"/></svg>
+          Kostenlos für Chrome installieren
+        </a>
+        <a href="#wie-es-funktioniert" class="btn btn-ghost btn-large">
+          Wie es funktioniert →
+        </a>
+      </div>
+
+      <div class="trust-badges" role="list" aria-label="Vertrauenssiegel">
+        <div class="trust-badge" role="listitem">
+          <div class="trust-dot" aria-hidden="true"></div>
+          100% kostenlos
+        </div>
+        <div class="trust-badge" role="listitem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          DSGVO-konform
+        </div>
+        <div class="trust-badge" role="listitem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Sofort aktiv
+        </div>
+        <div class="trust-badge" role="listitem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Kein Account nötig
+        </div>
+      </div>
+    </div>
+
+    <!-- Browser Mockup -->
+    <div class="browser-mockup" aria-hidden="true">
+      <div class="browser-window">
+        <div class="browser-bar">
+          <div class="browser-dots">
+            <div class="browser-dot"></div>
+            <div class="browser-dot"></div>
+            <div class="browser-dot"></div>
+          </div>
+          <div class="browser-url">amazon.de/dp/B0CXYZ1234</div>
+        </div>
+        <div class="browser-content">
+          <div class="fake-product">
+            <div class="fake-product-img">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </div>
+            <div class="fake-product-info">
+              <div class="fake-title">Samsung Galaxy S24 Ultra 256GB Titanium Black</div>
+              <div class="fake-price-orig">€ 1.099,00</div>
+              <div class="fake-price-label">Preis bei Amazon</div>
+            </div>
+          </div>
+          <!-- Extension Widget -->
+          <div class="widget-overlay">
+            <div class="widget-header">
+              <div class="widget-title">
+                <div class="widget-title-dot"></div>
+                Preisvergleich DE
+              </div>
+              <span class="widget-close">✕</span>
+            </div>
+            <div class="widget-body">
+              <div class="widget-row">
+                <span class="widget-shop">Alternate</span>
+                <span class="widget-price">€ 979,00</span>
+                <span class="badge badge-best">BEST</span>
+              </div>
+              <div class="widget-row">
+                <span class="widget-shop">NBB</span>
+                <span class="widget-price">€ 999,00</span>
+                <span class="badge badge-deal">DEAL</span>
+              </div>
+              <div class="widget-row">
+                <span class="widget-shop">MediaMarkt</span>
+                <span class="widget-price">€ 1.049,00</span>
+                <span class="badge" style="background:rgba(100,116,139,0.15);color:#64748B;border-color:rgba(100,116,139,0.2)">OK</span>
+              </div>
+              <div class="widget-row">
+                <span class="widget-shop">Amazon</span>
+                <span class="widget-price">€ 1.099,00</span>
+                <span class="badge badge-high">TEUER</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </header>
 
-<section class="hero">
-  <h2>Nie wieder zu viel zahlen</h2>
-  <p>Preisvergleich DE zeigt dir beim Surfen sofort, ob du dasselbe Produkt woanders günstiger kaufen kannst.</p>
+<!-- ─── STATS ─── -->
+<div class="stats-bar" aria-label="Statistiken">
+  <div class="stats-inner">
+    <div class="stat">
+      <div class="stat-number">6</div>
+      <div class="stat-label">Shops verglichen</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">Ø 18%</div>
+      <div class="stat-label">durchschnittlich gespart</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">100%</div>
+      <div class="stat-label">kostenlos & werbefrei</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── FEATURES ─── -->
+<section id="funktionen" class="section" aria-labelledby="features-title">
+  <p class="section-label">Funktionen</p>
+  <h2 class="section-title" id="features-title">Was Preisvergleich DE kann</h2>
+  <p class="section-sub">Vier Features die dir sofort Geld sparen — vollautomatisch, ohne einen Finger zu heben.</p>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <h3>Automatischer Preisvergleich</h3>
+      <p>Das Widget erscheint sofort auf jeder Produktseite bei Amazon, Saturn & Co. — ohne dass du suchen oder klicken musst. Einfach surfen, direkt sparen.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </div>
+      <h3>BEST &amp; DEAL Badges</h3>
+      <p>Mit einem Blick erkennst du den günstigsten Preis (BEST) und gute Angebote (DEAL). Kein Vergleichen von Zahlen — du siehst sofort was sich lohnt.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </div>
+      <h3>Produkt-Wunschliste</h3>
+      <p>Produkte auf die Wunschliste setzen und Preise im Blick behalten. Direkt im Extension-Popup einsehbar — kein Account, keine Cloud, komplett lokal.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+      </div>
+      <h3>Cookie-Consent Auto-Klick</h3>
+      <p>Lästige Cookie-Banner werden automatisch weggeklickt, bevor sie das Shopping-Erlebnis stören. Weniger Klicken, mehr Einkaufen.</p>
+    </div>
+  </div>
 </section>
 
-<section class="features">
-  <div class="feature">
-    <div class="feature-icon">
-      <svg fill="none" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24">
-        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-      </svg>
+<!-- ─── HOW IT WORKS ─── -->
+<section id="wie-es-funktioniert" class="section how-it-works" aria-labelledby="how-title">
+  <p class="section-label">So einfach geht's</p>
+  <h2 class="section-title" id="how-title">In 3 Schritten zum besten Preis</h2>
+  <p class="section-sub">Keine Registrierung. Kein Setup. Einfach installieren und loslegen.</p>
+
+  <div class="steps-grid">
+    <div class="step">
+      <div class="step-number" aria-label="Schritt 1">1</div>
+      <h3>Extension installieren</h3>
+      <p>Einmal im Chrome Web Store auf „Installieren" klicken — fertig. Keine Konfiguration nötig.</p>
     </div>
-    <h3>Automatischer Vergleich</h3>
-    <p>Preise werden direkt auf der Produktseite eingeblendet — ohne extra Suchen.</p>
-  </div>
-  <div class="feature">
-    <div class="feature-icon">
-      <svg fill="none" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24">
-        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-      </svg>
+    <div class="step">
+      <div class="step-number" aria-label="Schritt 2">2</div>
+      <h3>Normal shoppen</h3>
+      <p>Surf ganz normal auf Amazon, Saturn, MediaMarkt oder einem der anderen unterstützten Shops.</p>
     </div>
-    <h3>Preisverlauf</h3>
-    <p>30-Tage-Preisverlauf zeigt ob ein Produkt gerade wirklich günstig ist.</p>
-  </div>
-  <div class="feature">
-    <div class="feature-icon">
-      <svg fill="none" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24">
-        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-      </svg>
+    <div class="step">
+      <div class="step-number" aria-label="Schritt 3">3</div>
+      <h3>Preise vergleichen &amp; sparen</h3>
+      <p>Das Widget erscheint automatisch. Der günstigste Anbieter wird sofort mit dem BEST-Badge markiert.</p>
     </div>
-    <h3>Preis-Alarm</h3>
-    <p>Zielpreis setzen und per Benachrichtigung informiert werden wenn er erreicht wird.</p>
   </div>
 </section>
 
-<section class="shops">
-  <h3>Unterstützte Shops</h3>
-  <div class="shop-list">
-    <span class="shop-chip" style="color:#ff9900;background:rgba(255,153,0,.08);border-color:rgba(255,153,0,.2)">Amazon.de</span>
-    <span class="shop-chip" style="color:#4a9edd;background:rgba(74,158,221,.08);border-color:rgba(74,158,221,.2)">Saturn</span>
-    <span class="shop-chip" style="color:#ff5555;background:rgba(255,85,85,.08);border-color:rgba(255,85,85,.2)">MediaMarkt</span>
-    <span class="shop-chip" style="color:#fab387;background:rgba(250,179,135,.08);border-color:rgba(250,179,135,.2)">Alternate</span>
-    <span class="shop-chip" style="color:#cba6f7;background:rgba(203,166,247,.08);border-color:rgba(203,166,247,.2)">Notebooksbilliger</span>
-    <span class="shop-chip" style="color:#f38ba8;background:rgba(243,139,168,.08);border-color:rgba(243,139,168,.2)">Otto</span>
+<!-- ─── SHOPS ─── -->
+<section id="shops" class="section shops-section" aria-labelledby="shops-title">
+  <p class="section-label">Kompatibilität</p>
+  <h2 class="section-title" id="shops-title" style="margin: 0 auto 16px; text-align:center;">Unterstützte Shops</h2>
+  <p class="section-sub" style="margin: 0 auto 0; text-align:center;">Alle großen deutschen Online-Shops bereits integriert — weitere folgen.</p>
+
+  <div class="shops-grid" role="list" aria-label="Unterstützte Online-Shops">
+    <div class="shop-chip" role="listitem" style="color:#FF9900;background:rgba(255,153,0,0.08);border-color:rgba(255,153,0,0.25)">
+      <span class="shop-dot" style="background:#FF9900" aria-hidden="true"></span>
+      Amazon.de
+    </div>
+    <div class="shop-chip" role="listitem" style="color:#00AEEF;background:rgba(0,174,239,0.08);border-color:rgba(0,174,239,0.25)">
+      <span class="shop-dot" style="background:#00AEEF" aria-hidden="true"></span>
+      Saturn
+    </div>
+    <div class="shop-chip" role="listitem" style="color:#E2000F;background:rgba(226,0,15,0.08);border-color:rgba(226,0,15,0.25)">
+      <span class="shop-dot" style="background:#E2000F" aria-hidden="true"></span>
+      MediaMarkt
+    </div>
+    <div class="shop-chip" role="listitem" style="color:#F97316;background:rgba(249,115,22,0.08);border-color:rgba(249,115,22,0.25)">
+      <span class="shop-dot" style="background:#F97316" aria-hidden="true"></span>
+      Alternate
+    </div>
+    <div class="shop-chip" role="listitem" style="color:#A78BFA;background:rgba(167,139,250,0.08);border-color:rgba(167,139,250,0.25)">
+      <span class="shop-dot" style="background:#A78BFA" aria-hidden="true"></span>
+      Notebooksbilliger
+    </div>
+    <div class="shop-chip" role="listitem" style="color:#F43F5E;background:rgba(244,63,94,0.08);border-color:rgba(244,63,94,0.25)">
+      <span class="shop-dot" style="background:#F43F5E" aria-hidden="true"></span>
+      Otto
+    </div>
   </div>
 </section>
 
+<!-- ─── CTA ─── -->
+<section class="cta-section" aria-labelledby="cta-title">
+  <div class="cta-card">
+    <div class="cta-glow-bg" aria-hidden="true"></div>
+    <h2 id="cta-title">Bereit zu sparen?</h2>
+    <p>Ab heute nie wieder zu viel zahlen. Kostenlos, ohne Account, sofort aktiv.</p>
+    <div class="cta-buttons">
+      <a href="https://chrome.google.com/webstore" class="btn btn-primary btn-large">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="21.17" y1="8" x2="12" y2="8"/><line x1="3.95" y1="6.06" x2="8.54" y2="14"/><line x1="10.88" y1="21.94" x2="15.46" y2="14"/></svg>
+        Kostenlos für Chrome installieren
+      </a>
+      <a href="how-it-works.html" class="btn btn-ghost btn-large">Mehr erfahren</a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── */
 <footer>
-  <p>© 2026 Preisvergleich DE · <a href="privacy-policy.html">Datenschutzerklärung</a></p>
+  <div class="footer-inner">
+    <div class="footer-logo">
+      <div class="logo-icon" style="width:32px;height:32px;border-radius:8px;" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="white" style="width:16px;height:16px">
+          <path d="M13 2L4.5 13.5H11L10 22L19.5 10.5H13Z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-text" style="font-size:14px">Preisvergleich DE</div>
+        <div class="footer-tagline">Automatisch sparen beim Online-Shopping</div>
+      </div>
+    </div>
+    <nav class="footer-links" aria-label="Footer-Navigation">
+      <a href="how-it-works.html">Wie es funktioniert</a>
+      <a href="privacy-policy.html">Datenschutz</a>
+      <a href="mailto:sebsauber.mair@gmail.com">Kontakt</a>
+    </nav>
+    <p class="footer-copy">© 2026 Preisvergleich DE</p>
+  </div>
 </footer>
 
 </body>
