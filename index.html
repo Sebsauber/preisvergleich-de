@@ -78,6 +78,8 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      text-decoration: none;
+      color: inherit;
     }
 
     .logo-icon {
@@ -802,14 +804,14 @@
 
 <!-- ─── NAV ─── -->
 <nav role="banner">
-  <div class="nav-logo">
+  <a class="nav-logo" href="/" aria-label="Preisvergleich DE – Startseite">
     <div class="logo-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="white">
         <path d="M13 2L4.5 13.5H11L10 22L19.5 10.5H13Z"/>
       </svg>
     </div>
     <span class="logo-text">Preisvergleich DE</span>
-  </div>
+  </a>
   <ul class="nav-links" role="navigation" aria-label="Hauptnavigation">
     <li><a href="#funktionen">Funktionen</a></li>
     <li><a href="#shops">Shops</a></li>
